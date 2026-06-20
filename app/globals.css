@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  background-color: #fbfaf7;
+  color: #1b1f22;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Signature: thin gold "smile arc" under section eyebrows */
+.smile-arc {
+  display: inline-block;
+  width: 56px;
+  height: 14px;
+  border-bottom: 1.5px solid #b08d57;
+  border-radius: 0 0 56px 56px / 0 0 14px 14px;
+}
+
+/* compact inline variant, used as a separator inside eyebrow text */
+.smile-arc-sm {
+  width: 30px;
+  height: 8px;
+  border-radius: 0 0 30px 30px / 0 0 8px 8px;
+  vertical-align: middle;
+}
+
+/* Floating contact buttons: a main button with smaller ones orbiting it.
+   Sizing is done with transform:scale so the icon scales with the circle. */
+.fab {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  color: #fff;
+  box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%) scale(var(--fab-scale, 1));
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+.fab:hover,
+.fab:focus-visible {
+  --fab-scale: 1;
+  outline: none;
+}
+/* secondary (orbiting) buttons start small and grow to full size on hover/focus */
+.fab-sm {
+  --fab-scale: 0.6;
+}
+/* enlarge just the icon while the circle is small (at rest); normalize on hover */
+.fab-sm svg {
+  transform: scale(1.45);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fab-sm:hover svg,
+.fab-sm:focus-visible svg {
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab {
+    transition: none;
+  }
+}
+
+.eyebrow {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #b08d57;
+}
+
+/* gentle scroll reveal — opt-in via .reveal, respects reduced motion */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.7s ease forwards;
+}
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
