@@ -12,3 +12,16 @@ export const BUSINESS = {
   addressEn: "12 Grigoriou Lampraki Ave., Glyfada 166 74, Athens",
   mapsQuery: "Glyfada Athens dentist",
 };
+
+// Opening hours by weekday (0 = Sunday … 6 = Saturday). `null` means closed.
+// Matches the footer hours: Mon–Fri 09:00–19:00 · Sat 09:00–14:00 · Sun closed.
+// Times outside these windows are treated as automatically blocked.
+export const OPENING_HOURS: Record<number, { open: string; close: string } | null> = {
+  0: null,
+  1: { open: "09:00", close: "19:00" },
+  2: { open: "09:00", close: "19:00" },
+  3: { open: "09:00", close: "19:00" },
+  4: { open: "09:00", close: "19:00" },
+  5: { open: "09:00", close: "19:00" },
+  6: { open: "09:00", close: "14:00" },
+};

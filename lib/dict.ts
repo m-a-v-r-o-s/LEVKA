@@ -91,11 +91,16 @@ export const t: Dict = {
   f_time: { el: "Ώρα", en: "Time" },
   f_name: { el: "Ονοματεπώνυμο", en: "Full name" },
   f_phone: { el: "Τηλέφωνο", en: "Phone" },
+  f_email: { el: "Email (προαιρετικά)", en: "Email (optional)" },
   f_insurance: { el: "Ταμείο / Ασφάλεια", en: "Fund / Insurance" },
   f_viber: { el: "Επικοινωνήστε μαζί μου στο Viber", en: "Contact me on Viber" },
   f_notes: { el: "Σχόλια (προαιρετικά)", en: "Notes (optional)" },
   f_submit: { el: "Ζητήστε το ραντεβού", en: "Request appointment" },
   f_pick_time: { el: "Επιλέξτε ώρα", en: "Select a time" },
+  f_no_slots: {
+    el: "Δεν υπάρχουν διαθέσιμες ώρες αυτή την ημέρα. Επιλέξτε άλλη ημερομηνία.",
+    en: "No available times on this day. Please pick another date.",
+  },
   f_success_title: { el: "Το αίτημά σας στάλθηκε!", en: "Your request was sent!" },
   f_success_body: {
     el: "Θα επικοινωνήσουμε σύντομα για επιβεβαίωση. (Demo: τα στοιχεία αποθηκεύονται προσωρινά και εμφανίζονται στο /admin.)",
