@@ -110,11 +110,25 @@ export const t: Dict = {
   f_required: { el: "Συμπληρώστε τα υποχρεωτικά πεδία.", en: "Please fill in the required fields." },
 
   cookie_text: {
-    el: "Χρησιμοποιούμε cookies για να βελτιώσουμε την εμπειρία σας στον ιστότοπο.",
-    en: "We use cookies to improve your experience on this website.",
+    el: "Αυτός ο ιστότοπος χρησιμοποιεί απαραίτητα cookies για να λειτουργεί. Με τη συγκατάθεσή σας, προαιρετικά cookies όπως analytics μάς βοηθούν να τον βελτιώσουμε. Έχετε τον έλεγχο: αποδοχή, απόρριψη ή διαχείριση προτιμήσεων.",
+    en: "This website uses essential cookies to function. With your consent, optional cookies like analytics help us improve it. You're in control: accept, reject or manage preferences.",
   },
-  cookie_accept: { el: "Αποδοχή", en: "Accept" },
-  cookie_decline: { el: "Απόρριψη", en: "Decline" },
+  cookie_accept_all: { el: "Αποδοχή όλων", en: "Accept all" },
+  cookie_reject_all: { el: "Απόρριψη όλων", en: "Reject all" },
+  cookie_manage: { el: "Διαχείριση προτιμήσεων", en: "Manage preferences" },
+  cookie_save: { el: "Αποθήκευση προτιμήσεων", en: "Save preferences" },
+  cookie_back: { el: "Πίσω", en: "Back" },
+  cookie_necessary_title: { el: "Απολύτως απαραίτητα", en: "Strictly necessary" },
+  cookie_always_on: { el: "Πάντα ενεργά", en: "Always active" },
+  cookie_necessary_desc: {
+    el: "Απαραίτητα για τη λειτουργία του ιστότοπου, όπως η ασφάλεια και η αποθήκευση αυτής της επιλογής.",
+    en: "Required for the website to work, such as security and saving this choice.",
+  },
+  cookie_analytics_title: { el: "Analytics", en: "Analytics" },
+  cookie_analytics_desc: {
+    el: "Ανώνυμα στατιστικά που μας βοηθούν να καταλάβουμε πώς χρησιμοποιείται ο ιστότοπος.",
+    en: "Anonymous statistics that help us understand how the website is used.",
+  },
 
   contact_call: { el: "Κλήση", en: "Call" },
   footer_hours: { el: "Ωράριο", en: "Hours" },
