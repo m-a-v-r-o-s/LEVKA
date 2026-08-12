@@ -108,6 +108,8 @@ export const t: Dict = {
   },
   f_another: { el: "Νέο ραντεβού", en: "New appointment" },
   f_required: { el: "Συμπληρώστε τα υποχρεωτικά πεδία.", en: "Please fill in the required fields." },
+  f_email_invalid: { el: "Το email δεν φαίνεται έγκυρο.", en: "This email doesn't look valid." },
+  f_phone_invalid: { el: "Το τηλέφωνο δεν φαίνεται έγκυρο.", en: "This phone number doesn't look valid." },
 
   cookie_text: {
     el: "Αυτός ο ιστότοπος χρησιμοποιεί απαραίτητα cookies για να λειτουργεί. Με τη συγκατάθεσή σας, προαιρετικά cookies όπως analytics μάς βοηθούν να τον βελτιώσουμε. Έχετε τον έλεγχο: αποδοχή, απόρριψη ή διαχείριση προτιμήσεων.",
@@ -135,6 +137,8 @@ export const t: Dict = {
   footer_hours_val: { el: "Δευτ–Παρ 09:00–19:00 · Σάβ 09:00–14:00", en: "Mon–Fri 9:00–19:00 · Sat 9:00–14:00" },
   footer_address: { el: "Διεύθυνση", en: "Address" },
   footer_rights: { el: "Με επιφύλαξη παντός δικαιώματος.", en: "All rights reserved." },
+  footer_privacy: { el: "Πολιτική Απορρήτου", en: "Privacy Policy" },
+  footer_terms: { el: "Όροι Χρήσης", en: "Terms of Service" },
   footer_demo: {
     el: "Akos Digital · Δείγμα ιστοσελίδας. Εικόνες & κείμενα ενδεικτικά.",
     en: "Akos Digital Sample Website. Images & text are placeholders.",

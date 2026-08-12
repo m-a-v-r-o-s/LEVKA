@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import { SERVICES, tr, type Lang } from "@/lib/dict";
 import { BUSINESS } from "@/lib/config";
 import BookingForm from "./BookingForm";
 import FloatingContacts from "./FloatingContacts";
-import CookieConsent from "./CookieConsent";
 
 // Curated dental/clinic photography (Unsplash). Keyed by the seeds used below.
 const PHOTOS: Record<string, string> = {
@@ -51,6 +51,10 @@ const SERVICE_BLURB: Record<string, { el: string; en: string }> = {
 export default function DentalSite() {
   const [lang, setLang] = useState<Lang>("el");
   const addr = lang === "el" ? BUSINESS.addressEl : BUSINESS.addressEn;
+  const mobileNavRef = useRef<HTMLDetailsElement>(null);
+  const closeMobileNav = () => {
+    if (mobileNavRef.current) mobileNavRef.current.open = false;
+  };
 
   return (
     <div>
@@ -76,10 +80,35 @@ export default function DentalSite() {
             </button>
             <a
               href="#book"
-              className="hidden rounded-full bg-petrol px-4 py-2 text-sm font-semibold text-white transition hover:bg-petrol-dark sm:inline-block"
+              className="hidden rounded-full bg-petrol px-4 py-2 text-sm font-semibold text-white transition hover:bg-petrol-dark md:inline-block"
             >
               {tr("nav_book", lang)}
             </a>
+            {/* Mobile menu: native <details> gives a working nav + CTA below md
+                without any extra JS state or dependency. */}
+            <details ref={mobileNavRef} className="relative md:hidden">
+              <summary
+                className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-ink/15 text-ink/70 [&::-webkit-details-marker]:hidden"
+                aria-label={lang === "el" ? "Μενού" : "Menu"}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                </svg>
+              </summary>
+              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-ink/10 bg-white p-2 text-sm font-medium text-ink/70 shadow-xl">
+                <a href="#services" onClick={closeMobileNav} className="block rounded-lg px-3 py-2 hover:bg-bone hover:text-petrol">{tr("nav_services", lang)}</a>
+                <a href="#insurance" onClick={closeMobileNav} className="block rounded-lg px-3 py-2 hover:bg-bone hover:text-petrol">{tr("nav_insurance", lang)}</a>
+                <a href="#results" onClick={closeMobileNav} className="block rounded-lg px-3 py-2 hover:bg-bone hover:text-petrol">{tr("nav_results", lang)}</a>
+                <a href="#about" onClick={closeMobileNav} className="block rounded-lg px-3 py-2 hover:bg-bone hover:text-petrol">{tr("nav_about", lang)}</a>
+                <a
+                  href="#book"
+                  onClick={closeMobileNav}
+                  className="mt-1 block rounded-lg bg-petrol px-3 py-2 text-center font-semibold text-white hover:bg-petrol-dark"
+                >
+                  {tr("nav_book", lang)}
+                </a>
+              </div>
+            </details>
           </div>
         </nav>
       </header>
@@ -116,14 +145,17 @@ export default function DentalSite() {
             </div>
           </div>
           <div className="relative">
-            <img
+            <Image
               src={img("levka-hero", 900, 1100)}
-              alt=""
+              alt={
+                lang === "el"
+                  ? "Εσωτερικό του οδοντιατρείου Levká Dental Studio στη Γλυφάδα"
+                  : "Interior of the Levká Dental Studio dental clinic in Glyfada"
+              }
               width={900}
               height={1100}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
+              priority
+              sizes="(min-width: 768px) 45vw, 90vw"
               className="aspect-[4/5] w-full rounded-[2rem] object-cover shadow-xl shadow-petrol/10"
             />
             <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-white px-5 py-4 shadow-lg sm:block">
@@ -237,7 +269,19 @@ export default function DentalSite() {
         {/* ABOUT */}
         <section id="about" className="border-t border-ink/5 bg-petrol-dark py-20 text-bone">
           <div className="mx-auto grid max-w-container items-center gap-10 px-5 md:grid-cols-[0.8fr_1.2fr]">
-            <img src={img("dr-eleni", 700, 800)} alt="" width={700} height={800} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-[2rem] object-cover" />
+            <Image
+              src={img("dr-eleni", 700, 800)}
+              alt={
+                lang === "el"
+                  ? "Πορτρέτο της Δρ. Ελένης Παπαδοπούλου, οδοντιάτρου του Levká Dental Studio"
+                  : "Portrait of Dr. Eleni Papadopoulou, dentist at Levká Dental Studio"
+              }
+              width={700}
+              height={800}
+              loading="lazy"
+              sizes="(min-width: 768px) 38vw, 90vw"
+              className="aspect-[4/5] w-full rounded-[2rem] object-cover"
+            />
             <div>
               <span className="eyebrow text-gold">{tr("about_eyebrow", lang)}</span>
               <h2 className="mt-2 font-display text-5xl">{tr("about_title", lang)}</h2>
@@ -278,22 +322,34 @@ export default function DentalSite() {
 
       {/* FOOTER */}
       <footer className="border-t border-ink/10 bg-white py-10">
-        <div className="mx-auto flex max-w-container flex-col items-start justify-between gap-4 px-5 text-sm text-ink/55 sm:flex-row sm:items-center">
-          <div>
-            <p className="font-display text-xl text-petrol-dark">Levká Dental Studio</p>
-            <p className="mt-1">{addr}</p>
+        <div className="mx-auto max-w-container px-5">
+          <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
+            <div>
+              <p className="font-display text-xl text-petrol-dark">Levká Dental Studio</p>
+              <p className="mt-1 text-sm text-ink/55">{addr}</p>
+            </div>
+            <nav aria-label={lang === "el" ? "Σύνδεσμοι σελίδας" : "Page links"} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/60">
+              <a href="#services" className="hover:text-petrol">{tr("nav_services", lang)}</a>
+              <a href="#insurance" className="hover:text-petrol">{tr("nav_insurance", lang)}</a>
+              <a href="#results" className="hover:text-petrol">{tr("nav_results", lang)}</a>
+              <a href="#about" className="hover:text-petrol">{tr("nav_about", lang)}</a>
+              <a href="#book" className="hover:text-petrol">{tr("nav_book", lang)}</a>
+            </nav>
+            <nav aria-label={lang === "el" ? "Νομικά" : "Legal"} className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/60">
+              <a href="/privacy" className="hover:text-petrol">{tr("footer_privacy", lang)}</a>
+              <a href="/terms" className="hover:text-petrol">{tr("footer_terms", lang)}</a>
+            </nav>
           </div>
-          <div className="sm:text-right">
+          <div className="mt-8 flex flex-col gap-1 border-t border-ink/8 pt-6 text-sm text-ink/55 sm:flex-row sm:items-center sm:justify-between">
             <p>
               © {new Date().getFullYear()} Levká Dental Studio. {tr("footer_rights", lang)}
             </p>
-            <p className="mt-1 text-xs text-ink/40">{tr("footer_demo", lang)}</p>
+            <p className="text-xs text-ink/40">{tr("footer_demo", lang)}</p>
           </div>
         </div>
       </footer>
 
       <FloatingContacts lang={lang} />
-      <CookieConsent lang={lang} />
     </div>
   );
 }

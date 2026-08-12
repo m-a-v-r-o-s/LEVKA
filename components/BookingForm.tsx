@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { INSURANCES, SERVICES, TIME_SLOTS, tr, type Lang } from "@/lib/dict";
 import { bookableSlots, isClosedDay } from "@/lib/availability";
 import type { Block } from "@/lib/types";
@@ -9,7 +10,13 @@ function todayStr() {
   return new Date().toISOString().slice(0, 10);
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[0-9+()\-\s]{7,}$/;
+
+type FieldErrors = Partial<Record<"date" | "time" | "name" | "phone" | "email", string>>;
+
 export default function BookingForm({ lang }: { lang: Lang }) {
+  const router = useRouter();
   const [service, setService] = useState<string>(SERVICES[5].key); // first visit (free)
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -20,16 +27,18 @@ export default function BookingForm({ lang }: { lang: Lang }) {
   const [viber, setViber] = useState(true);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
   const [blocks, setBlocks] = useState<Block[]>([]);
+  const [blocksLoading, setBlocksLoading] = useState(true);
 
   // load the dentist's blocks so unavailable days/times can't be booked
   useEffect(() => {
     fetch("/api/blocks", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setBlocks(d.blocks ?? []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setBlocksLoading(false));
   }, []);
 
   // time slots actually bookable for the chosen date (within hours, not blocked)
@@ -39,14 +48,27 @@ export default function BookingForm({ lang }: { lang: Lang }) {
   const label = "block text-sm font-medium text-ink/70 mb-1.5";
   const field =
     "w-full rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-ink outline-none transition focus:border-petrol focus:ring-2 focus:ring-petrol/20";
+  const fieldError = (invalid: boolean) =>
+    invalid ? "border-red-400 focus:border-red-500 focus:ring-red-200" : "";
 
-  async function submit() {
-    if (!date || !time || !name.trim() || !phone.trim()) {
+  function validate(): FieldErrors {
+    const errs: FieldErrors = {};
+    if (!date) errs.date = tr("f_required", lang);
+    if (!time) errs.time = tr("f_required", lang);
+    else if (dayClosed || !availableSlots.includes(time)) errs.time = tr("f_no_slots", lang);
+    if (!name.trim()) errs.name = tr("f_required", lang);
+    if (!phone.trim()) errs.phone = tr("f_required", lang);
+    else if (!PHONE_RE.test(phone.trim())) errs.phone = tr("f_phone_invalid", lang);
+    if (email.trim() && !EMAIL_RE.test(email.trim())) errs.email = tr("f_email_invalid", lang);
+    return errs;
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const errs = validate();
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
       setError(tr("f_required", lang));
-      return;
-    }
-    if (dayClosed || !availableSlots.includes(time)) {
-      setError(tr("f_no_slots", lang));
       return;
     }
     setError("");
@@ -69,10 +91,11 @@ export default function BookingForm({ lang }: { lang: Lang }) {
       });
       if (res.status === 409) {
         setError(tr("f_no_slots", lang));
+        setFieldErrors((f) => ({ ...f, time: tr("f_no_slots", lang) }));
         return;
       }
       if (!res.ok) throw new Error("Request failed");
-      setDone(true);
+      router.push("/thank-you");
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -80,42 +103,8 @@ export default function BookingForm({ lang }: { lang: Lang }) {
     }
   }
 
-  function reset() {
-    setDone(false);
-    setDate("");
-    setTime("");
-    setName("");
-    setPhone("");
-    setEmail("");
-    setNotes("");
-  }
-
-  if (done) {
-    return (
-      <div className="rounded-2xl border border-petrol/20 bg-petrol-soft/60 p-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-petrol text-white">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <h3 className="font-display text-2xl text-petrol-dark">
-          {tr("f_success_title", lang)}
-        </h3>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/70">
-          {tr("f_success_body", lang)}
-        </p>
-        <button
-          onClick={reset}
-          className="mt-5 rounded-full border border-petrol px-5 py-2 text-sm font-semibold text-petrol transition hover:bg-petrol hover:text-white"
-        >
-          {tr("f_another", lang)}
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-6 shadow-sm sm:p-8">
+    <form onSubmit={handleSubmit} noValidate className="rounded-2xl border border-ink/10 bg-white p-6 shadow-sm sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className={label}>{tr("f_service", lang)}</label>
@@ -131,22 +120,35 @@ export default function BookingForm({ lang }: { lang: Lang }) {
           <label className={label}>{tr("f_date", lang)}</label>
           <input
             type="date"
+            required
             min={todayStr()}
-            className={field}
+            aria-invalid={!!fieldErrors.date}
+            aria-describedby={fieldErrors.date ? "err-date" : undefined}
+            className={`${field} ${fieldError(!!fieldErrors.date)}`}
             value={date}
             onChange={(e) => {
               setDate(e.target.value);
               setTime("");
+              setFieldErrors((f) => ({ ...f, date: undefined, time: undefined }));
             }}
           />
+          {fieldErrors.date && (
+            <p id="err-date" className="mt-1.5 text-xs text-red-600">{fieldErrors.date}</p>
+          )}
         </div>
         <div>
           <label className={label}>{tr("f_time", lang)}</label>
           <select
-            className={field}
+            required
+            aria-invalid={!!fieldErrors.time}
+            aria-describedby={fieldErrors.time ? "err-time" : undefined}
+            className={`${field} ${fieldError(!!fieldErrors.time)}`}
             value={time}
             disabled={!date || dayClosed || availableSlots.length === 0}
-            onChange={(e) => setTime(e.target.value)}
+            onChange={(e) => {
+              setTime(e.target.value);
+              setFieldErrors((f) => ({ ...f, time: undefined }));
+            }}
           >
             <option value="">{tr("f_pick_time", lang)}</option>
             {availableSlots.map((s) => (
@@ -155,35 +157,77 @@ export default function BookingForm({ lang }: { lang: Lang }) {
               </option>
             ))}
           </select>
-          {date && (dayClosed || availableSlots.length === 0) && (
-            <p className="mt-1.5 text-xs text-red-600">{tr("f_no_slots", lang)}</p>
+          {date && blocksLoading && (
+            <p className="mt-1.5 text-xs text-ink/45">
+              {lang === "el" ? "Έλεγχος διαθεσιμότητας…" : "Checking availability…"}
+            </p>
+          )}
+          {fieldErrors.time ? (
+            <p id="err-time" className="mt-1.5 text-xs text-red-600">{fieldErrors.time}</p>
+          ) : (
+            date &&
+            !blocksLoading &&
+            (dayClosed || availableSlots.length === 0) && (
+              <p className="mt-1.5 text-xs text-red-600">{tr("f_no_slots", lang)}</p>
+            )
           )}
         </div>
         <div>
           <label className={label}>{tr("f_name", lang)}</label>
-          <input className={field} value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            required
+            aria-invalid={!!fieldErrors.name}
+            aria-describedby={fieldErrors.name ? "err-name" : undefined}
+            className={`${field} ${fieldError(!!fieldErrors.name)}`}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setFieldErrors((f) => ({ ...f, name: undefined }));
+            }}
+          />
+          {fieldErrors.name && (
+            <p id="err-name" className="mt-1.5 text-xs text-red-600">{fieldErrors.name}</p>
+          )}
         </div>
         <div>
           <label className={label}>{tr("f_phone", lang)}</label>
           <input
-            className={field}
+            required
+            type="tel"
             inputMode="tel"
             placeholder="+30 …"
+            aria-invalid={!!fieldErrors.phone}
+            aria-describedby={fieldErrors.phone ? "err-phone" : undefined}
+            className={`${field} ${fieldError(!!fieldErrors.phone)}`}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              setFieldErrors((f) => ({ ...f, phone: undefined }));
+            }}
           />
+          {fieldErrors.phone && (
+            <p id="err-phone" className="mt-1.5 text-xs text-red-600">{fieldErrors.phone}</p>
+          )}
         </div>
         <div className="sm:col-span-2">
           <label className={label}>{tr("f_email", lang)}</label>
           <input
-            className={field}
+            className={`${field} ${fieldError(!!fieldErrors.email)}`}
             type="email"
             inputMode="email"
             autoComplete="email"
             placeholder="name@email.com"
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={fieldErrors.email ? "err-email" : undefined}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setFieldErrors((f) => ({ ...f, email: undefined }));
+            }}
           />
+          {fieldErrors.email && (
+            <p id="err-email" className="mt-1.5 text-xs text-red-600">{fieldErrors.email}</p>
+          )}
         </div>
         <div className="sm:col-span-2">
           <label className={label}>{tr("f_insurance", lang)}</label>
@@ -215,15 +259,17 @@ export default function BookingForm({ lang }: { lang: Lang }) {
         </label>
       </div>
 
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>
+      )}
 
       <button
-        onClick={submit}
+        type="submit"
         disabled={sending}
         className="mt-5 w-full rounded-full bg-petrol px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-petrol-dark disabled:opacity-60"
       >
         {sending ? "…" : tr("f_submit", lang)}
       </button>
-    </div>
+    </form>
   );
 }

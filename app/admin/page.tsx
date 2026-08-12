@@ -180,7 +180,7 @@ export default function AdminPage() {
           )}
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-petrol-soft/50 text-xs uppercase tracking-wide text-petrol-dark">
               <tr>
@@ -193,7 +193,17 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/8">
-              {shown.map((a) => (
+              {loading && items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-ink/40">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-3.5 animate-spin rounded-full border-2 border-petrol/30 border-t-petrol" />
+                      Φόρτωση ραντεβού…
+                    </span>
+                  </td>
+                </tr>
+              ) : (
+                shown.map((a) => (
                 <tr key={a.id} className="align-top">
                   <td className="px-4 py-3 font-medium text-petrol-dark">
                     {a.date}
@@ -234,8 +244,9 @@ export default function AdminPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
-              {shown.length === 0 && (
+                ))
+              )}
+              {!loading && shown.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center text-ink/50">
                     {query || selectedDate

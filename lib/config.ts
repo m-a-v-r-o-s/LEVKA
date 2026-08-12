@@ -1,3 +1,8 @@
+// Production domain used for canonical URLs, sitemap.xml, robots.txt and Open Graph tags.
+// Placeholder inferred from BUSINESS.email's domain below; confirm the real production
+// domain before launch and set NEXT_PUBLIC_SITE_URL in the environment to override.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.levkadental.gr";
+
 // Central place to edit the practice's real details before going live.
 export const BUSINESS = {
   name: "Levká Dental Studio",

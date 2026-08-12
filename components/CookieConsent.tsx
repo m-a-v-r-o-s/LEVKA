@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/dict";
 import { tr } from "@/lib/dict";
 
-const STORAGE_KEY = "levka-cookie-consent";
+export const STORAGE_KEY = "levka-cookie-consent";
 
 export default function CookieConsent({ lang }: { lang: Lang }) {
   const [visible, setVisible] = useState(false);
@@ -30,13 +30,20 @@ export default function CookieConsent({ lang }: { lang: Lang }) {
       role="dialog"
       aria-live="polite"
       aria-label="Cookies"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-md rounded-2xl border border-ink/10 bg-white/95 p-5 shadow-xl shadow-black/10 backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6"
+      // left/right-20 (not inset-x) keeps the banner clear of the floating
+      // contact buttons in the bottom-right corner on narrow phones.
+      className="fixed bottom-3 left-3 right-20 z-[60] max-w-md rounded-2xl border border-ink/10 bg-white/95 p-5 shadow-xl shadow-black/10 backdrop-blur sm:right-auto sm:bottom-6 sm:left-6"
     >
       <span className="eyebrow">Cookies</span>
 
       {!managing ? (
         <>
-          <p className="mt-2 text-sm text-ink/70">{tr("cookie_text", lang)}</p>
+          <p className="mt-2 text-sm text-ink/70">
+            {tr("cookie_text", lang)}{" "}
+            <a href="/privacy" className="font-semibold text-petrol underline-offset-2 hover:underline">
+              {tr("footer_privacy", lang)}
+            </a>
+          </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               onClick={() => save({ analytics: true })}
